@@ -45,8 +45,27 @@
             <property name="hibernate.dialect"
                       value="org.hibernate.dialect.MySQLDialect"/>
 
+            <!--
+                Payara 7 crea por su cuenta una EntityManagerFactory con este archivo al desplegar
+                (Payara 6 no lo hacía). Esa copia usa los valores de arriba (ENDPOINT...), no las
+                variables de entorno, así que aquí NO se valida el esquema ni se consulta la BD:
+                JpaUtil activa hbm2ddl.auto=validate y el acceso a metadatos en la EMF que usa la app.
+            -->
             <property name="hibernate.hbm2ddl.auto"
-                      value="validate"/>
+                      value="none"/>
+
+            <property name="hibernate.boot.allow_jdbc_metadata_access"
+                      value="false"/>
+
+            <!-- Sin mejora de bytecode: en Payara 7 provoca ClassCircularityError al desplegar. -->
+            <property name="hibernate.enhancer.enableDirtyTracking"
+                      value="false"/>
+
+            <property name="hibernate.enhancer.enableLazyInitialization"
+                      value="false"/>
+
+            <property name="hibernate.enhancer.enableAssociationManagement"
+                      value="false"/>
 
             <property name="hibernate.show_sql"
                       value="true"/>
