@@ -6,6 +6,9 @@
 --   admin    -> Admin123*
 -- =====================================================================
 
+-- Fuerza UTF-8 aunque el cliente use otra codificación (evita "PÃ©rez").
+SET NAMES utf8mb4;
+
 USE eurekabank_db;
 
 INSERT INTO clientes
