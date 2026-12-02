@@ -6,6 +6,7 @@ import com.eurekabank.model.CodigoQR;
 import com.eurekabank.model.Establecimiento;
 import com.eurekabank.repository.CodigoQRRepository;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -64,6 +65,13 @@ public class QRService {
         return repositorio.buscarPorToken(token)
             .filter(CodigoQR::estaVigente)
             .filter(qr -> "ACTIVO".equals(qr.getEstablecimiento().getEstado()));
+    }
+
+    /** QR vigentes (activos y no expirados) para mostrarlos al admin. */
+    public List<CodigoQR> listarVigentes() {
+        return repositorio.listarActivos().stream()
+            .filter(CodigoQR::estaVigente)
+            .toList();
     }
 
     /** Imagen PNG del QR, o vacío si no existe o no está activo. */

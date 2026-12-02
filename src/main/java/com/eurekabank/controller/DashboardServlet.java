@@ -10,11 +10,13 @@ import java.io.IOException;
 public class DashboardServlet extends HttpServlet {
     private final ClienteService clientes=new ClienteService();
     private final CuentaService cuentas=new CuentaService();
+    private final com.eurekabank.service.QRService qrService=new com.eurekabank.service.QRService();
     @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         Long clienteId=(Long)req.getSession(false).getAttribute("clienteId");
         try {
             req.setAttribute("cliente",clientes.obtenerPorId(clienteId));
             req.setAttribute("cuentas",cuentas.listarPorCliente(clienteId));
+            if(SesionUtil.esAdmin(req)) req.setAttribute("codigosQR",qrService.listarVigentes());
             req.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(req,res);
         } catch(RuntimeException e) {
             getServletContext().log("No se pudo cargar el panel del cliente",e);

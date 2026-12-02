@@ -35,6 +35,22 @@ public class CodigoQRRepository {
         }
     }
 
+    /** QR activos de comercios activos, con su establecimiento (panel del admin). */
+    public List<CodigoQR> listarActivos() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT q FROM CodigoQR q " +
+                "JOIN FETCH q.establecimiento e " +
+                "WHERE q.estado = 'ACTIVO' AND e.estado = 'ACTIVO' " +
+                "ORDER BY e.nombre, q.idQR",
+                CodigoQR.class
+            ).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     public List<CodigoQR> listarPorEstablecimiento(Long idEstablecimiento) {
         EntityManager em = JpaUtil.getEntityManager();
         try {
