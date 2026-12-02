@@ -12,16 +12,16 @@
 
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
-        <class>com.eurekabank.model.Cliente</class>
-        <class>com.eurekabank.model.Usuario</class>
-        <class>com.eurekabank.model.Cuenta</class>
-        <class>com.eurekabank.model.Movimiento</class>
+        <class>ec.edu.monster.model.Cliente</class>
+        <class>ec.edu.monster.model.Usuario</class>
+        <class>ec.edu.monster.model.Cuenta</class>
+        <class>ec.edu.monster.model.Movimiento</class>
         <!-- Parte 2: Pagos QR -->
-        <class>com.eurekabank.model.Establecimiento</class>
-        <class>com.eurekabank.model.CodigoQR</class>
-        <class>com.eurekabank.model.Pago</class>
+        <class>ec.edu.monster.model.Establecimiento</class>
+        <class>ec.edu.monster.model.CodigoQR</class>
+        <class>ec.edu.monster.model.Pago</class>
         <!-- Parte 3: Agencias -->
-        <class>com.eurekabank.model.Agencia</class>
+        <class>ec.edu.monster.model.Agencia</class>
 
         <properties>
 
