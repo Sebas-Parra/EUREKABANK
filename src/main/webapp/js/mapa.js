@@ -473,5 +473,5 @@
         elInstrucciones.appendChild(detalles);
     }
 
-    cargarAgencias();
+    cargarAgencias().catch(error => console.error('Error inesperado al iniciar el mapa', error));
 })();

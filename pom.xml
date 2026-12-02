@@ -6,7 +6,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.eurekabank</groupId>
+    <groupId>ec.edu.monster</groupId>
     <artifactId>EurekaBankMashup</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>war</packaging>
@@ -130,7 +130,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
                 <configuration>
-                    <mainClass>com.eurekabank.config.PruebaConexion</mainClass>
+                    <mainClass>ec.edu.monster.config.PruebaConexion</mainClass>
                     <!-- "test" incluye provided (jakarta.persistence-api la pone Payara) y runtime (Hibernate) -->
                     <classpathScope>test</classpathScope>
                 </configuration>
