@@ -20,6 +20,8 @@
         <class>com.eurekabank.model.Establecimiento</class>
         <class>com.eurekabank.model.CodigoQR</class>
         <class>com.eurekabank.model.Pago</class>
+        <!-- Parte 3: Agencias -->
+        <class>com.eurekabank.model.Agencia</class>
 
         <properties>
 
