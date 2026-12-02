@@ -16,7 +16,7 @@ import java.util.Optional;
 @WebServlet("/pago/comprobante")
 public class ComprobanteServlet extends ServletBase {
 
-    private final PagoRepository repositorio = new PagoRepository();
+    private final transient PagoRepository repositorio = new PagoRepository();
 
     @Override
     protected void procesarGet(HttpServletRequest request, HttpServletResponse response)

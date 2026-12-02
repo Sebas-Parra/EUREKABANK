@@ -49,7 +49,8 @@ class CuentaServiceTest {
         FakeMovimientoRepository movimientos = new FakeMovimientoRepository();
         CuentaService service = new CuentaService(new FakeUnitOfWork(), new FakeCuentaRepository(cuenta), movimientos);
 
-        assertThrows(IllegalArgumentException.class, () -> service.retirar(1L, 7L, new BigDecimal("10.01")));
+        BigDecimal masQueElSaldo = new BigDecimal("10.01");
+        assertThrows(IllegalArgumentException.class, () -> service.retirar(1L, 7L, masQueElSaldo));
         assertEquals(new BigDecimal("10.00"), cuenta.getSaldo());
         assertTrue(movimientos.guardados.isEmpty());
     }
@@ -62,7 +63,8 @@ class CuentaServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> service.depositar(1L, 7L, BigDecimal.ONE));
         assertThrows(IllegalArgumentException.class, () -> service.depositar(1L, 7L, BigDecimal.ZERO));
-        assertThrows(IllegalArgumentException.class, () -> service.depositar(1L, 7L, new BigDecimal("-1.00")));
+        BigDecimal negativo = new BigDecimal("-1.00");
+        assertThrows(IllegalArgumentException.class, () -> service.depositar(1L, 7L, negativo));
     }
 
     private static Cuenta cuenta(String saldo) {

@@ -1,5 +1,6 @@
 package ec.edu.monster.model;
 
+import ec.edu.monster.config.Tiempo;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -31,19 +32,20 @@ public class CodigoQR {
     private LocalDateTime fechaExpiracion;
 
     public CodigoQR() {
+        // Constructor vacío requerido por JPA.
     }
 
     @PrePersist
     public void inicializarFecha() {
         if (fechaCreacion == null) {
-            fechaCreacion = LocalDateTime.now();
+            fechaCreacion = Tiempo.ahora();
         }
     }
 
     /** RN03/RN04: el QR existe, está ACTIVO y no ha expirado. */
     public boolean estaVigente() {
         return "ACTIVO".equals(estado)
-            && (fechaExpiracion == null || fechaExpiracion.isAfter(LocalDateTime.now()));
+            && (fechaExpiracion == null || fechaExpiracion.isAfter(Tiempo.ahora()));
     }
 
     /** Texto que se codifica en la imagen QR. */

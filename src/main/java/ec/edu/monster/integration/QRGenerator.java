@@ -7,7 +7,7 @@ import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.Map;
 
 /** Genera imágenes PNG de códigos QR con ZXing. */
@@ -17,7 +17,7 @@ public class QRGenerator {
 
     public byte[] generarQR(String contenido) {
         try {
-            Map<EncodeHintType, Object> hints = new HashMap<>();
+            Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
             hints.put(EncodeHintType.MARGIN, 2);
             hints.put(EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
 

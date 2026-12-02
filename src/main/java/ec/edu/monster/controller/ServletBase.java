@@ -38,16 +38,16 @@ public abstract class ServletBase extends HttpServlet {
         atender(request, response, this::procesarPost);
     }
 
-    /** Por defecto el método no está permitido (igual que HttpServlet). */
+    /** Por defecto responde 405 "método no permitido", igual que HttpServlet. */
     protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        super.doGet(request, response);
     }
 
-    /** Por defecto el método no está permitido (igual que HttpServlet). */
+    /** Por defecto responde 405 "método no permitido", igual que HttpServlet. */
     protected void procesarPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        super.doPost(request, response);
     }
 
     private void atender(HttpServletRequest request, HttpServletResponse response, Accion accion) {

@@ -6,7 +6,8 @@ import ec.edu.monster.repository.UsuarioRepository;
 import org.mindrot.jbcrypt.BCrypt;
 import java.util.Optional;
 public class AutenticacionService {
-    private final UnitOfWork unidad; private final UsuarioRepository usuarios;
+    private final UnitOfWork unidad;
+    private final UsuarioRepository usuarios;
     public AutenticacionService() { this(new JpaUnitOfWork(), new UsuarioRepository()); }
     public AutenticacionService(UnitOfWork unidad, UsuarioRepository usuarios) { this.unidad=unidad; this.usuarios=usuarios; }
     public Optional<Usuario> autenticar(String username, String clave) {

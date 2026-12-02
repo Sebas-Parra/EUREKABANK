@@ -49,6 +49,7 @@ public class Agencia implements Serializable {
     private String estado;
 
     public Agencia() {
+        // Constructor vacío requerido por JPA.
     }
 
     public Long getIdAgencia() {

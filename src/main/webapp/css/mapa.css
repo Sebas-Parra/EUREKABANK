@@ -17,7 +17,7 @@
 .mapa-paso .eyebrow { margin-bottom: 10px; }
 .mapa-paso label { margin-bottom: 12px; }
 .mapa-paso .button { margin-top: 2px; }
-#estadoUbicacion { margin: 10px 0 0; }
+#estadoUbicacion { display: block; margin: 10px 0 0; }
 
 .mapa-agencia {
     margin-top: 4px;
