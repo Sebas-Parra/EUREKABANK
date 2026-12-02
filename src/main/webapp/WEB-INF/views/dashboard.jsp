@@ -3,7 +3,7 @@
 <c:if test="${sessionScope.rol == 'ADMIN'}">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/pagos-qr.css">
 <section class="panel">
-    <div class="section-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h2>Códigos QR de los comercios</h2><p class="muted">El cliente escanea estos códigos desde <strong>Pagar con QR</strong> para pagar al comercio.</p></div></div>
+    <div class="section-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h2>Códigos QR de los comercios</h2><p class="muted">El cliente escanea estos códigos desde <strong>Pagar con QR</strong> para pagar al comercio.</p></div><a class="button primary" href="${pageContext.request.contextPath}/admin/pagos">Ver pagos recibidos</a></div>
     <c:choose>
         <c:when test="${empty codigosQR}"><p class="muted">No hay códigos QR activos.</p></c:when>
         <c:otherwise>

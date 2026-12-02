@@ -25,6 +25,43 @@ public class PagoRepository {
         }
     }
 
+    /** Todos los pagos, con cliente, comercio y cuenta de origen (vista del admin). */
+    public List<Pago> listarTodos() {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT p FROM Pago p " +
+                "JOIN FETCH p.cliente " +
+                "JOIN FETCH p.establecimiento " +
+                "JOIN FETCH p.cuentaOrigen " +
+                "ORDER BY p.fechaPago DESC, p.idPago DESC",
+                Pago.class
+            ).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    /** Comprobante de cualquier cliente (solo para el admin). */
+    public Optional<Pago> buscarPorReferencia(String referencia) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                "SELECT p FROM Pago p " +
+                "JOIN FETCH p.cliente " +
+                "JOIN FETCH p.establecimiento " +
+                "JOIN FETCH p.cuentaOrigen " +
+                "WHERE p.referencia = :referencia",
+                Pago.class
+            )
+            .setParameter("referencia", referencia)
+            .getResultStream()
+            .findFirst();
+        } finally {
+            em.close();
+        }
+    }
+
     /**
      * Comprobante: se lee siempre de la BD y solo si el pago pertenece al
      * cliente autenticado y está CONFIRMADO (prueba QR16).

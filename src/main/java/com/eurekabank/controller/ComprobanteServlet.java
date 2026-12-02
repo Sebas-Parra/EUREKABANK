@@ -35,7 +35,10 @@ public class ComprobanteServlet extends HttpServlet {
             return;
         }
 
-        Optional<Pago> pago = repositorio.buscarComprobante(referencia, clienteId);
+        // El admin puede ver el comprobante de cualquier pago; el cliente solo los suyos.
+        Optional<Pago> pago = SesionUtil.esAdmin(request)
+            ? repositorio.buscarPorReferencia(referencia)
+            : repositorio.buscarComprobante(referencia, clienteId);
         if (pago.isEmpty()) {
             // Mismo 404 si no existe o es de otro cliente: no revela si existe.
             response.sendError(HttpServletResponse.SC_NOT_FOUND);

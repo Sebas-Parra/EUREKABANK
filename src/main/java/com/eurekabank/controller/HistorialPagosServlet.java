@@ -24,6 +24,12 @@ public class HistorialPagosServlet extends HttpServlet {
             return;
         }
 
+        // El admin no paga: "Pagos QR" le muestra los pagos recibidos de todos los clientes.
+        if (SesionUtil.esAdmin(request)) {
+            response.sendRedirect(request.getContextPath() + "/admin/pagos");
+            return;
+        }
+
         request.setAttribute("pagos", repositorio.listarPorCliente(clienteId));
         request.getRequestDispatcher("/WEB-INF/views/historial-pagos.jsp").forward(request, response);
     }

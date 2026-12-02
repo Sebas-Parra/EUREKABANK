@@ -48,6 +48,17 @@
 .qr-datos dt { color: var(--muted); }
 .qr-datos dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 
+/* Pagos recibidos (admin) */
+.qr-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+.qr-resumen .panel { margin: 0; }
+.qr-resumen .eyebrow { margin: 0; }
+.qr-cifra { margin: 4px 0 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .qr-resumen { grid-template-columns: 1fr; } }
+
 /* Panel del admin en el dashboard */
 .qr-galeria {
     display: grid;
