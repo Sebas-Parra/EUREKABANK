@@ -9,8 +9,8 @@ import java.util.List;
 @WebServlet("/conversion")
 public class ConversionServlet extends ServletBase {
     private static final List<String> MONEDAS=List.of("USD","EUR","GBP","CAD","JPY","CHF","AUD");
-    private final CuentaService cuentas=new CuentaService();
-    private final ConversionService conversion=new ConversionService();
+    private final transient CuentaService cuentas =new CuentaService();
+    private final transient ConversionService conversion =new ConversionService();
     @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         req.setAttribute("cuentas",cuentas.listarPorCliente(clienteId(req)));
         req.setAttribute("monedas",MONEDAS);

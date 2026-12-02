@@ -6,7 +6,7 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 @WebServlet("/cuentas")
 public class CuentaServlet extends ServletBase {
-    private final CuentaService service=new CuentaService();
+    private final transient CuentaService service =new CuentaService();
     @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         Long clienteId=(Long)req.getSession(false).getAttribute("clienteId");
         try {

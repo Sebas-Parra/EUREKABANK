@@ -1,6 +1,6 @@
 <%@ include file="/WEB-INF/views/fragments/header.jspf" %>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/mapa.css">
 
 <section class="page-heading">
@@ -14,7 +14,7 @@
         <div class="mapa-paso">
             <p class="eyebrow">1 · TU UBICACIÓN</p>
             <button id="btnUbicacion" type="button" class="button primary full">Usar mi ubicación actual</button>
-            <p id="estadoUbicacion" class="muted small" role="status">También puedes tocar el mapa para marcar dónde estás.</p>
+            <output id="estadoUbicacion" class="muted small">También puedes tocar el mapa para marcar dónde estás.</output>
         </div>
 
         <div class="mapa-paso">
@@ -49,6 +49,6 @@
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script src="${pageContext.request.contextPath}/js/mapa.js"></script>
 <%@ include file="/WEB-INF/views/fragments/footer.jspf" %>

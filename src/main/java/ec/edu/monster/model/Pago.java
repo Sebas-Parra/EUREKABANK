@@ -51,6 +51,7 @@ public class Pago {
     private LocalDateTime fechaPago;
 
     public Pago() {
+        // Constructor vacío requerido por JPA.
     }
 
     /** Fecha lista para mostrar en las vistas. */

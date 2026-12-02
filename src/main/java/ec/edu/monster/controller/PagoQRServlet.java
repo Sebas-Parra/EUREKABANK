@@ -20,8 +20,8 @@ import java.util.UUID;
 @WebServlet("/pago/qr")
 public class PagoQRServlet extends ServletBase {
 
-    private final QRService qrService = new QRService();
-    private final PagoService pagoService = new PagoService();
+    private final transient QRService qrService = new QRService();
+    private final transient PagoService pagoService = new PagoService();
 
     @Override
     protected void procesarGet(HttpServletRequest request, HttpServletResponse response)

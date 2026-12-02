@@ -14,7 +14,7 @@ import java.util.List;
 @WebServlet("/admin/pagos")
 public class PagosRecibidosServlet extends ServletBase {
 
-    private final PagoRepository repositorio = new PagoRepository();
+    private final transient PagoRepository repositorio = new PagoRepository();
 
     @Override
     protected void procesarGet(HttpServletRequest request, HttpServletResponse response)

@@ -1,12 +1,16 @@
 package ec.edu.monster.service;
 
 import ec.edu.monster.config.JpaUtil;
-import ec.edu.monster.model.*;
+import ec.edu.monster.config.Tiempo;
+import ec.edu.monster.model.Cliente;
+import ec.edu.monster.model.CodigoQR;
+import ec.edu.monster.model.Cuenta;
+import ec.edu.monster.model.Establecimiento;
+import ec.edu.monster.model.Movimiento;
+import ec.edu.monster.model.Pago;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
-import jakarta.persistence.NoResultException;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,6 +23,17 @@ import java.util.UUID;
  *  - SecurityException:        la cuenta de origen no pertenece al cliente (RN05).
  */
 public class PagoService {
+
+    private static final String QR_ACTIVO = "ACTIVO";
+    private static final String CUENTA_ACTIVA = "ACTIVA";
+    private static final String MONEDA_HABILITADA = "USD";
+
+    /** Máximo que cabe en DECIMAL(15,2). */
+    private static final BigDecimal IMPORTE_MAXIMO = new BigDecimal("9999999999999.99");
+
+    /** Cuentas de origen y destino ya bloqueadas para actualizar. */
+    private record CuentasBloqueadas(Cuenta origen, Cuenta destino) {
+    }
 
     /** Cuentas ACTIVAS del cliente que puede usar como origen del pago. */
     public List<Cuenta> cuentasDisponibles(Long idCliente) {
@@ -49,122 +64,17 @@ public class PagoService {
         try {
             em.getTransaction().begin();
 
-            // 1. RN11: no procesar dos veces la misma solicitud.
-            boolean yaProcesado = !em.createQuery(
-                    "SELECT p.idPago FROM Pago p WHERE p.claveIdempotencia = :clave", Long.class)
-                .setParameter("clave", claveIdempotencia)
-                .getResultList().isEmpty();
-            if (yaProcesado) {
-                throw new IllegalStateException("La solicitud ya fue procesada");
-            }
-
-            // 2. RN03/RN04: el QR existe, está activo y vigente.
-            CodigoQR qr;
-            try {
-                qr = em.createQuery(
-                        "SELECT q FROM CodigoQR q JOIN FETCH q.establecimiento " +
-                        "WHERE q.token = :token", CodigoQR.class)
-                    .setParameter("token", tokenQR)
-                    .getSingleResult();
-            } catch (NoResultException e) {
-                throw new IllegalArgumentException("Código QR no encontrado");
-            }
-            if (!"ACTIVO".equals(qr.getEstado())) {
-                throw new IllegalArgumentException("Código QR inactivo");
-            }
-            if (!qr.estaVigente()) {
-                throw new IllegalArgumentException("Código QR expirado");
-            }
-
-            // RN02: el comercio está activo.
+            verificarNoProcesado(em, claveIdempotencia);                 // RN11
+            CodigoQR qr = buscarQRVigente(em, tokenQR);                   // RN02-RN04
             Establecimiento comercio = qr.getEstablecimiento();
-            if (!"ACTIVO".equals(comercio.getEstado())) {
-                throw new IllegalArgumentException("Establecimiento inactivo");
-            }
 
-            Long idCuentaDestino = comercio.getCuentaReceptora().getIdCuenta();
+            CuentasBloqueadas cuentas = bloquearCuentas(em, idCuentaOrigen,
+                comercio.getCuentaReceptora().getIdCuenta());
+            validarCuentas(cuentas, idCliente, importe);                  // RN05-RN07, RN09, RN10
 
-            // 3. No pagar a la misma cuenta.
-            if (idCuentaOrigen.equals(idCuentaDestino)) {
-                throw new IllegalArgumentException("Las cuentas no pueden ser iguales");
-            }
+            String referencia = registrarPago(em, cuentas, idCliente, qr, importe, claveIdempotencia);
 
-            // 4. Bloquear ambas cuentas en orden ascendente (evita deadlocks).
-            Long primero = Math.min(idCuentaOrigen, idCuentaDestino);
-            Long segundo = Math.max(idCuentaOrigen, idCuentaDestino);
-            Cuenta cuentaPrimera = bloquear(em, primero);
-            Cuenta cuentaSegunda = bloquear(em, segundo);
-
-            Cuenta origen = idCuentaOrigen.equals(primero) ? cuentaPrimera : cuentaSegunda;
-            Cuenta destino = idCuentaDestino.equals(primero) ? cuentaPrimera : cuentaSegunda;
-
-            // 5. Validar cuentas.
-            if (origen == null || destino == null) {
-                throw new IllegalArgumentException("No se encontraron las cuentas");
-            }
-            if (!origen.getCliente().getIdCliente().equals(idCliente)) {     // RN05
-                throw new SecurityException("La cuenta no pertenece al cliente");
-            }
-            if (!"ACTIVA".equals(origen.getEstado())                         // RN06
-                    || !"ACTIVA".equals(destino.getEstado())) {              // RN07
-                throw new IllegalArgumentException("Alguna cuenta está inactiva");
-            }
-
-            // 6. RN10: monedas.
-            if (!origen.getMoneda().equals(destino.getMoneda())) {
-                throw new IllegalArgumentException("Las monedas no coinciden");
-            }
-            if (!"USD".equals(origen.getMoneda())) {
-                throw new IllegalArgumentException("Moneda no habilitada para este pago");
-            }
-
-            // 7. RN09: saldo suficiente.
-            if (origen.getSaldo().compareTo(importe) < 0) {
-                throw new IllegalArgumentException("Saldo insuficiente");
-            }
-
-            // 8. Calcular saldos.
-            BigDecimal saldoOrigen = origen.getSaldo().subtract(importe);
-            BigDecimal saldoDestino = destino.getSaldo().add(importe);
-            origen.setSaldo(saldoOrigen);
-            destino.setSaldo(saldoDestino);
-
-            // 9-10. Registrar el pago con una referencia única.
-            String referencia = "EB-" + UUID.randomUUID();
-
-            Pago pago = new Pago();
-            pago.setReferencia(referencia);
-            pago.setCliente(em.getReference(Cliente.class, idCliente));
-            pago.setCuentaOrigen(origen);
-            pago.setEstablecimiento(comercio);
-            pago.setCodigoQR(qr);
-            pago.setImporte(importe);
-            pago.setMoneda(origen.getMoneda());
-            pago.setEstado("CONFIRMADO");
-            pago.setClaveIdempotencia(claveIdempotencia);
-            pago.setFechaPago(LocalDateTime.now());
-            em.persist(pago);
-
-            // 11. Débito al cliente.
-            Movimiento debito = new Movimiento();
-            debito.setCuenta(origen);
-            debito.setTipo("PAGO_QR_SALIDA");
-            debito.setValor(importe);
-            debito.setDescripcion("Pago QR a " + comercio.getNombre());
-            debito.setSaldoResultante(saldoOrigen);
-            em.persist(debito);
-
-            // 12. Crédito al comercio.
-            Movimiento credito = new Movimiento();
-            credito.setCuenta(destino);
-            credito.setTipo("PAGO_QR_ENTRADA");
-            credito.setValor(importe);
-            credito.setDescripcion("Pago recibido: " + referencia);
-            credito.setSaldoResultante(saldoDestino);
-            em.persist(credito);
-
-            // 13. RN12: débito y crédito se confirman juntos (o ninguno).
-            em.getTransaction().commit();
+            em.getTransaction().commit();                                 // RN12: todo o nada
             return referencia;
 
         } catch (RuntimeException e) {
@@ -181,6 +91,127 @@ public class PagoService {
             em.close();
         }
     }
+
+    // ------------------------------------------------------------------ Pasos del pago
+
+    private void verificarNoProcesado(EntityManager em, String claveIdempotencia) {
+        boolean yaProcesado = !em.createQuery(
+                "SELECT p.idPago FROM Pago p WHERE p.claveIdempotencia = :clave", Long.class)
+            .setParameter("clave", claveIdempotencia)
+            .getResultList().isEmpty();
+        if (yaProcesado) {
+            throw new IllegalStateException("La solicitud ya fue procesada");
+        }
+    }
+
+    private CodigoQR buscarQRVigente(EntityManager em, String tokenQR) {
+        CodigoQR qr = em.createQuery(
+                "SELECT q FROM CodigoQR q JOIN FETCH q.establecimiento " +
+                "WHERE q.token = :token", CodigoQR.class)
+            .setParameter("token", tokenQR)
+            .getResultStream()
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Código QR no encontrado"));
+
+        if (!QR_ACTIVO.equals(qr.getEstado())) {
+            throw new IllegalArgumentException("Código QR inactivo");
+        }
+        if (!qr.estaVigente()) {
+            throw new IllegalArgumentException("Código QR expirado");
+        }
+        if (!QR_ACTIVO.equals(qr.getEstablecimiento().getEstado())) {
+            throw new IllegalArgumentException("Establecimiento inactivo");
+        }
+        return qr;
+    }
+
+    /** Bloquea ambas cuentas en orden ascendente de id para evitar deadlocks. */
+    private CuentasBloqueadas bloquearCuentas(EntityManager em, Long idOrigen, Long idDestino) {
+        if (idOrigen.equals(idDestino)) {
+            throw new IllegalArgumentException("Las cuentas no pueden ser iguales");
+        }
+        Long primero = Math.min(idOrigen, idDestino);
+        Long segundo = Math.max(idOrigen, idDestino);
+        Cuenta cuentaPrimera = bloquear(em, primero);
+        Cuenta cuentaSegunda = bloquear(em, segundo);
+
+        boolean origenEsPrimera = idOrigen.equals(primero);
+        Cuenta origen = origenEsPrimera ? cuentaPrimera : cuentaSegunda;
+        Cuenta destino = origenEsPrimera ? cuentaSegunda : cuentaPrimera;
+        if (origen == null || destino == null) {
+            throw new IllegalArgumentException("No se encontraron las cuentas");
+        }
+        return new CuentasBloqueadas(origen, destino);
+    }
+
+    private void validarCuentas(CuentasBloqueadas cuentas, Long idCliente, BigDecimal importe) {
+        Cuenta origen = cuentas.origen();
+        Cuenta destino = cuentas.destino();
+
+        if (!origen.getCliente().getIdCliente().equals(idCliente)) {          // RN05
+            throw new SecurityException("La cuenta no pertenece al cliente");
+        }
+        if (!CUENTA_ACTIVA.equals(origen.getEstado())
+                || !CUENTA_ACTIVA.equals(destino.getEstado())) {              // RN06, RN07
+            throw new IllegalArgumentException("Alguna cuenta está inactiva");
+        }
+        if (!origen.getMoneda().equals(destino.getMoneda())) {               // RN10
+            throw new IllegalArgumentException("Las monedas no coinciden");
+        }
+        if (!MONEDA_HABILITADA.equals(origen.getMoneda())) {
+            throw new IllegalArgumentException("Moneda no habilitada para este pago");
+        }
+        if (origen.getSaldo().compareTo(importe) < 0) {                       // RN09
+            throw new IllegalArgumentException("Saldo insuficiente");
+        }
+    }
+
+    /** Debita, acredita y registra el pago con sus dos movimientos. Devuelve la referencia. */
+    private String registrarPago(EntityManager em, CuentasBloqueadas cuentas, Long idCliente,
+                                 CodigoQR qr, BigDecimal importe, String claveIdempotencia) {
+        Cuenta origen = cuentas.origen();
+        Cuenta destino = cuentas.destino();
+        Establecimiento comercio = qr.getEstablecimiento();
+
+        BigDecimal saldoOrigen = origen.getSaldo().subtract(importe);
+        BigDecimal saldoDestino = destino.getSaldo().add(importe);
+        origen.setSaldo(saldoOrigen);
+        destino.setSaldo(saldoDestino);
+
+        String referencia = "EB-" + UUID.randomUUID();
+
+        Pago pago = new Pago();
+        pago.setReferencia(referencia);
+        pago.setCliente(em.getReference(Cliente.class, idCliente));
+        pago.setCuentaOrigen(origen);
+        pago.setEstablecimiento(comercio);
+        pago.setCodigoQR(qr);
+        pago.setImporte(importe);
+        pago.setMoneda(origen.getMoneda());
+        pago.setEstado("CONFIRMADO");
+        pago.setClaveIdempotencia(claveIdempotencia);
+        pago.setFechaPago(Tiempo.ahora());
+        em.persist(pago);
+
+        em.persist(movimiento(origen, "PAGO_QR_SALIDA", importe,
+            "Pago QR a " + comercio.getNombre(), saldoOrigen));
+        em.persist(movimiento(destino, "PAGO_QR_ENTRADA", importe,
+            "Pago recibido: " + referencia, saldoDestino));
+        return referencia;
+    }
+
+    private static Movimiento movimiento(Cuenta cuenta, String tipo, BigDecimal valor,
+                                         String descripcion, BigDecimal saldoResultante) {
+        Movimiento m = new Movimiento();
+        m.setCuenta(cuenta);
+        m.setTipo(tipo);
+        m.setValor(valor);
+        m.setDescripcion(descripcion);
+        m.setSaldoResultante(saldoResultante);
+        return m;
+    }
+
+    // ------------------------------------------------------------------ Utilidades
 
     /**
      * Bloquea la fila con SELECT ... FOR UPDATE y recarga su estado.
@@ -206,9 +237,6 @@ public class PagoService {
         }
         return false;
     }
-
-    /** Máximo que cabe en DECIMAL(15,2). */
-    private static final BigDecimal IMPORTE_MAXIMO = new BigDecimal("9999999999999.99");
 
     private void validarImporte(BigDecimal importe) {
         if (importe == null

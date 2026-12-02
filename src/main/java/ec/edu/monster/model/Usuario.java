@@ -27,6 +27,7 @@ public class Usuario {
     private boolean activo;
 
     public Usuario() {
+        // Constructor vacío requerido por JPA.
     }
 
     public Long getIdUsuario() {

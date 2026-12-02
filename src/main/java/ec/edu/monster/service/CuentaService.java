@@ -17,7 +17,8 @@ public class CuentaService {
     private final MovimientoRepository movimientos;
     public CuentaService() { this(new JpaUnitOfWork(), new CuentaRepository(), new MovimientoRepository()); }
     public CuentaService(UnitOfWork unidad, CuentaRepository cuentas, MovimientoRepository movimientos) {
-        this.unidad = Objects.requireNonNull(unidad); this.cuentas = Objects.requireNonNull(cuentas);
+        this.unidad = Objects.requireNonNull(unidad);
+        this.cuentas = Objects.requireNonNull(cuentas);
         this.movimientos = Objects.requireNonNull(movimientos);
     }
     public List<Cuenta> listarPorCliente(Long clienteId) { return unidad.read(em -> cuentas.listarPorCliente(em, clienteId)); }

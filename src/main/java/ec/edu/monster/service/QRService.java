@@ -14,6 +14,8 @@ import java.util.regex.Pattern;
 /** Crea, valida y dibuja los códigos QR de los establecimientos. */
 public class QRService {
 
+    private static final String ACTIVO = "ACTIVO";
+
     private static final Pattern FORMATO_UUID = Pattern.compile(
         "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
     );
@@ -32,14 +34,14 @@ public class QRService {
             em.getTransaction().begin();
 
             Establecimiento establecimiento = em.find(Establecimiento.class, idEstablecimiento);
-            if (establecimiento == null || !"ACTIVO".equals(establecimiento.getEstado())) {
+            if (establecimiento == null || !ACTIVO.equals(establecimiento.getEstado())) {
                 throw new IllegalArgumentException("Establecimiento no disponible");
             }
 
             CodigoQR qr = new CodigoQR();
             qr.setEstablecimiento(establecimiento);
             qr.setToken(UUID.randomUUID().toString());
-            qr.setEstado("ACTIVO");
+            qr.setEstado(ACTIVO);
             em.persist(qr);
 
             em.getTransaction().commit();
@@ -64,7 +66,7 @@ public class QRService {
         }
         return repositorio.buscarPorToken(token)
             .filter(CodigoQR::estaVigente)
-            .filter(qr -> "ACTIVO".equals(qr.getEstablecimiento().getEstado()));
+            .filter(qr -> ACTIVO.equals(qr.getEstablecimiento().getEstado()));
     }
 
     /** QR vigentes (activos y no expirados) para mostrarlos al admin. */
@@ -77,7 +79,7 @@ public class QRService {
     /** Imagen PNG del QR, o vacío si no existe o no está activo. */
     public Optional<byte[]> generarImagen(Long idQR) {
         return repositorio.buscarPorId(idQR)
-            .filter(qr -> "ACTIVO".equals(qr.getEstado()))
+            .filter(qr -> ACTIVO.equals(qr.getEstado()))
             .map(qr -> generador.generarQR(qr.getContenido()));
     }
 }

@@ -25,7 +25,7 @@ final class SesionUtil {
             return null;
         }
         Object id = session.getAttribute(CLIENTE_ID);
-        return id instanceof Long ? (Long) id : null;
+        return id instanceof Long clienteId ? clienteId : null;
     }
 
     static boolean esAdmin(HttpServletRequest request) {

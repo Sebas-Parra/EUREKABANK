@@ -31,6 +31,7 @@ public class Cliente {
     private List<Cuenta> cuentas = new ArrayList<>();
 
     public Cliente() {
+        // Constructor vacío requerido por JPA.
     }
 
     public Long getIdCliente() {

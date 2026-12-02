@@ -1,5 +1,6 @@
 package ec.edu.monster.model;
 
+import ec.edu.monster.config.Tiempo;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -31,12 +32,13 @@ public class Movimiento {
     private BigDecimal saldoResultante;
 
     public Movimiento() {
+        // Constructor vacío requerido por JPA.
     }
 
     @PrePersist
     public void antesDeGuardar() {
         if (fecha == null) {
-            fecha = LocalDateTime.now();
+            fecha = Tiempo.ahora();
         }
     }
 

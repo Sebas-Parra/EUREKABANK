@@ -8,7 +8,7 @@ import java.io.IOException;
 
 @WebServlet("/login")
 public class LoginServlet extends ServletBase {
-    private final AutenticacionService autenticacion=new AutenticacionService();
+    private final transient AutenticacionService autenticacion =new AutenticacionService();
     @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         HttpSession session=req.getSession(false);
         if(session!=null && session.getAttribute("clienteId")!=null) { res.sendRedirect(req.getContextPath()+"/dashboard"); return; }

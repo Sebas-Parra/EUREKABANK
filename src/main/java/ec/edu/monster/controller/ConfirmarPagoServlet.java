@@ -18,7 +18,7 @@ public class ConfirmarPagoServlet extends ServletBase {
 
     private static final Logger LOG = Logger.getLogger(ConfirmarPagoServlet.class.getName());
 
-    private final PagoService servicio = new PagoService();
+    private final transient PagoService servicio = new PagoService();
 
     @Override
     protected void procesarPost(HttpServletRequest request, HttpServletResponse response)

@@ -30,6 +30,7 @@ public class Establecimiento {
     private String estado;
 
     public Establecimiento() {
+        // Constructor vacío requerido por JPA.
     }
 
     public Long getIdEstablecimiento() {

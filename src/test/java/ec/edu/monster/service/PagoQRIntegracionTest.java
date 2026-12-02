@@ -108,9 +108,13 @@ class PagoQRIntegracionTest {
 
     @Test
     void qr08_cuentaAjenaSeRechaza() {
-        BigDecimal saldoMaria = cuenta(CUENTA_MARIA).getSaldo();
-        assertThrows(SecurityException.class, () -> pagos.procesarPago(
-            juan, cuenta(CUENTA_MARIA).getIdCuenta(), QR_ACTIVO, new BigDecimal("1.00"), clave()));
+        Cuenta cuentaMaria = cuenta(CUENTA_MARIA);
+        BigDecimal saldoMaria = cuentaMaria.getSaldo();
+        Long idCuentaMaria = cuentaMaria.getIdCuenta();
+        BigDecimal importe = new BigDecimal("1.00");
+        String clave = clave();
+        assertThrows(SecurityException.class,
+            () -> pagos.procesarPago(juan, idCuentaMaria, QR_ACTIVO, importe, clave));
         assertEquals(saldoMaria, cuenta(CUENTA_MARIA).getSaldo());
     }
 
@@ -137,8 +141,9 @@ class PagoQRIntegracionTest {
     @Test
     void qr10_saldoInsuficienteSeRechaza() {
         BigDecimal saldo = cuenta(CUENTA_JUAN).getSaldo();
+        String masQueElSaldo = saldo.add(BigDecimal.ONE).toPlainString();
         var e = assertThrows(IllegalArgumentException.class,
-            () -> pagar(CUENTA_JUAN, QR_ACTIVO, saldo.add(BigDecimal.ONE).toPlainString()));
+            () -> pagar(CUENTA_JUAN, QR_ACTIVO, masQueElSaldo));
         assertEquals("Saldo insuficiente", e.getMessage());
         assertEquals(saldo, cuenta(CUENTA_JUAN).getSaldo());
     }
@@ -179,8 +184,9 @@ class PagoQRIntegracionTest {
         pagos.procesarPago(juan, idCuenta, QR_ACTIVO, new BigDecimal("2.00"), clave);
         BigDecimal saldoTrasPrimero = cuenta(CUENTA_JUAN).getSaldo();
 
+        BigDecimal mismoImporte = new BigDecimal("2.00");
         assertThrows(IllegalStateException.class,
-            () -> pagos.procesarPago(juan, idCuenta, QR_ACTIVO, new BigDecimal("2.00"), clave));
+            () -> pagos.procesarPago(juan, idCuenta, QR_ACTIVO, mismoImporte, clave));
         assertEquals(saldoTrasPrimero, cuenta(CUENTA_JUAN).getSaldo());
     }
 
@@ -193,8 +199,10 @@ class PagoQRIntegracionTest {
         // Clave de 80 caracteres: no cabe en VARCHAR(64), MySQL falla al hacer
         // commit DESPUÉS de haber calculado débito y crédito.
         String claveDemasiadoLarga = "x".repeat(80);
-        assertThrows(RuntimeException.class, () -> pagos.procesarPago(
-            juan, cuenta(CUENTA_JUAN).getIdCuenta(), QR_ACTIVO, new BigDecimal("3.00"), claveDemasiadoLarga));
+        Long idCuentaJuan = cuenta(CUENTA_JUAN).getIdCuenta();
+        BigDecimal importe = new BigDecimal("3.00");
+        assertThrows(RuntimeException.class,
+            () -> pagos.procesarPago(juan, idCuentaJuan, QR_ACTIVO, importe, claveDemasiadoLarga));
 
         assertEquals(origenAntes, cuenta(CUENTA_JUAN).getSaldo(), "débito revertido");
         assertEquals(comercioAntes, cuenta(CUENTA_COMERCIO).getSaldo(), "crédito revertido");

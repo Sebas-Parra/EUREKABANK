@@ -14,7 +14,7 @@ import java.util.Optional;
 @WebServlet("/qr/imagen")
 public class QRServlet extends ServletBase {
 
-    private final QRService qrService = new QRService();
+    private final transient QRService qrService = new QRService();
 
     @Override
     protected void procesarGet(HttpServletRequest request, HttpServletResponse response)

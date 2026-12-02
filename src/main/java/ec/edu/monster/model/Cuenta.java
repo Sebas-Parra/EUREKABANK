@@ -36,6 +36,7 @@ public class Cuenta {
     private List<Movimiento> movimientos = new ArrayList<>();
 
     public Cuenta() {
+        // Constructor vacío requerido por JPA.
     }
 
     public Long getIdCuenta() {

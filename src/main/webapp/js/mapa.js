@@ -46,7 +46,6 @@
     const marcadoresAgencia = new Map();  // idAgencia -> marcador
     let capasRutas = [];
     let rutasDisponibles = [];
-    let indiceSeleccionado = -1;
 
     // ------------------------------------------------------------------
     // Utilidades
@@ -375,7 +374,6 @@
     // ------------------------------------------------------------------
     function seleccionarRuta(indice) {
         limpiarRutas();
-        indiceSeleccionado = indice;
 
         rutasDisponibles.forEach((ruta, i) => {
             if (i === indice) {

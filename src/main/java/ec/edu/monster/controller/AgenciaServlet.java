@@ -18,7 +18,7 @@ public class AgenciaServlet extends ServletBase {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private final AgenciaService agenciaService = new AgenciaService();
+    private final transient AgenciaService agenciaService = new AgenciaService();
 
     @Override
     protected void procesarGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
