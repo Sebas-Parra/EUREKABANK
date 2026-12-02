@@ -20,7 +20,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import javax.imageio.ImageIO;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -60,13 +59,6 @@ class PagoQRIntegracionTest {
             "Pruebas de BD desactivadas (use -DpruebasBD=true)");
         juan = cuenta(CUENTA_JUAN).getCliente().getIdCliente();
         maria = cuenta(CUENTA_MARIA).getCliente().getIdCliente();
-    }
-
-    @AfterAll
-    static void cerrar() {
-        if (Boolean.getBoolean("pruebasBD")) {
-            JpaUtil.close();
-        }
     }
 
     // ------------------------------------------------------------------ QR01-QR04
