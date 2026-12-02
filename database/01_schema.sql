@@ -3,6 +3,9 @@
 -- Ejecutar conectado a la instancia RDS con el usuario administrador.
 -- =====================================================================
 
+-- Fuerza UTF-8 aunque el cliente use otra codificación (evita "PÃ©rez").
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS eurekabank_db
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;

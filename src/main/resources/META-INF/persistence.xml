@@ -16,6 +16,10 @@
         <class>com.eurekabank.model.Usuario</class>
         <class>com.eurekabank.model.Cuenta</class>
         <class>com.eurekabank.model.Movimiento</class>
+        <!-- Parte 2: Pagos QR -->
+        <class>com.eurekabank.model.Establecimiento</class>
+        <class>com.eurekabank.model.CodigoQR</class>
+        <class>com.eurekabank.model.Pago</class>
 
         <properties>
 
@@ -28,7 +32,7 @@
                 (o propiedades -D de la JVM): EUREKA_DB_URL, EUREKA_DB_USER, EUREKA_DB_PASSWORD
             -->
             <property name="jakarta.persistence.jdbc.url"
-                      value="jdbc:mysql://ENDPOINT:3306/eurekabank_db?useSSL=true&amp;serverTimezone=UTC"/>
+                      value="jdbc:mysql://ENDPOINT:3306/eurekabank_db?useSSL=true&amp;fallbackToSystemKeyStore=false&amp;serverTimezone=UTC"/>
 
             <property name="jakarta.persistence.jdbc.user"
                       value="USUARIO_DB"/>
