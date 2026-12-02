@@ -7,10 +7,10 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.math.BigDecimal;
 @WebServlet("/movimientos")
-public class MovimientoServlet extends HttpServlet {
+public class MovimientoServlet extends ServletBase {
     private final MovimientoService movimientos=new MovimientoService();
     private final CuentaService cuentas=new CuentaService();
-    @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         Long clienteId=(Long)req.getSession(false).getAttribute("clienteId");
         try {
             req.setAttribute("movimientos",movimientos.listarPorCliente(clienteId));
@@ -20,7 +20,7 @@ public class MovimientoServlet extends HttpServlet {
             res.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE,"No se pudieron cargar los movimientos.");
         }
     }
-    @Override protected void doPost(HttpServletRequest req,HttpServletResponse res) throws IOException {
+    @Override protected void procesarPost(HttpServletRequest req,HttpServletResponse res) throws IOException {
         req.setCharacterEncoding("UTF-8");
         Long clienteId=(Long)req.getSession(false).getAttribute("clienteId");
         try {

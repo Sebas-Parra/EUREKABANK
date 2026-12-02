@@ -6,7 +6,6 @@ import ec.edu.monster.service.PagoService;
 import ec.edu.monster.service.QRService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -19,13 +18,13 @@ import java.util.UUID;
  * pantalla de confirmación. Identificar al comercio NO autoriza el pago.
  */
 @WebServlet("/pago/qr")
-public class PagoQRServlet extends HttpServlet {
+public class PagoQRServlet extends ServletBase {
 
     private final QRService qrService = new QRService();
     private final PagoService pagoService = new PagoService();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
 
         Long clienteId = SesionUtil.clienteAutenticado(request);

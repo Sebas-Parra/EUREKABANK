@@ -7,11 +7,11 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 
 @WebServlet("/dashboard")
-public class DashboardServlet extends HttpServlet {
+public class DashboardServlet extends ServletBase {
     private final ClienteService clientes=new ClienteService();
     private final CuentaService cuentas=new CuentaService();
     private final ec.edu.monster.service.QRService qrService=new ec.edu.monster.service.QRService();
-    @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         Long clienteId=(Long)req.getSession(false).getAttribute("clienteId");
         try {
             req.setAttribute("cliente",clientes.obtenerPorId(clienteId));

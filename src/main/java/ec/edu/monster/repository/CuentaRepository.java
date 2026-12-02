@@ -18,5 +18,6 @@ public class CuentaRepository {
         return em.createQuery("select c from Cuenta c where c.cliente.idCliente = :cliente order by c.idCuenta", Cuenta.class)
                 .setParameter("cliente", clienteId).getResultList();
     }
-    public void guardar(EntityManager em, Cuenta cuenta) { em.merge(cuenta); }
+    /** Devuelve la instancia administrada por JPA (la que se debe seguir usando). */
+    public Cuenta guardar(EntityManager em, Cuenta cuenta) { return em.merge(cuenta); }
 }

@@ -3,7 +3,6 @@ package ec.edu.monster.controller;
 import ec.edu.monster.service.PagoService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -15,14 +14,14 @@ import java.util.logging.Logger;
 
 /** Recibe la autorización del cliente y ejecuta el pago con PagoService. */
 @WebServlet("/pago/confirmar")
-public class ConfirmarPagoServlet extends HttpServlet {
+public class ConfirmarPagoServlet extends ServletBase {
 
     private static final Logger LOG = Logger.getLogger(ConfirmarPagoServlet.class.getName());
 
     private final PagoService servicio = new PagoService();
 
     @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarPost(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
 
         Long idCliente = SesionUtil.clienteAutenticado(request);

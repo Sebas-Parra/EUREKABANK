@@ -3,19 +3,18 @@ package ec.edu.monster.controller;
 import ec.edu.monster.repository.PagoRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /** Historial de pagos QR del cliente autenticado. */
 @WebServlet("/pagos/historial")
-public class HistorialPagosServlet extends HttpServlet {
+public class HistorialPagosServlet extends ServletBase {
 
     private final PagoRepository repositorio = new PagoRepository();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
 
         Long clienteId = SesionUtil.clienteAutenticado(request);

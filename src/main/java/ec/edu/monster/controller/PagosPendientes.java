@@ -17,8 +17,15 @@ final class PagosPendientes implements Serializable {
 
     private final Map<String, String> claves = new LinkedHashMap<>();
 
+    /**
+     * Candado propio para crear el objeto una sola vez por sesión. No se sincroniza
+     * sobre la HttpSession: el servidor puede entregar objetos distintos que la
+     * representan, así que no es un candado confiable.
+     */
+    private static final Object CANDADO = new Object();
+
     static PagosPendientes de(HttpSession session) {
-        synchronized (session) {
+        synchronized (CANDADO) {
             PagosPendientes pendientes = (PagosPendientes) session.getAttribute(ATRIBUTO);
             if (pendientes == null) {
                 pendientes = new PagosPendientes();

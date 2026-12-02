@@ -4,7 +4,6 @@ import ec.edu.monster.model.Pago;
 import ec.edu.monster.repository.PagoRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -15,12 +14,12 @@ import java.util.Optional;
  * nunca con datos enviados por el navegador, y solo para su dueño.
  */
 @WebServlet("/pago/comprobante")
-public class ComprobanteServlet extends HttpServlet {
+public class ComprobanteServlet extends ServletBase {
 
     private final PagoRepository repositorio = new PagoRepository();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
 
         Long clienteId = SesionUtil.clienteAutenticado(request);

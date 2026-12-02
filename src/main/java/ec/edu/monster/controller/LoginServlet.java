@@ -7,14 +7,14 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 
 @WebServlet("/login")
-public class LoginServlet extends HttpServlet {
+public class LoginServlet extends ServletBase {
     private final AutenticacionService autenticacion=new AutenticacionService();
-    @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         HttpSession session=req.getSession(false);
         if(session!=null && session.getAttribute("clienteId")!=null) { res.sendRedirect(req.getContextPath()+"/dashboard"); return; }
         req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req,res);
     }
-    @Override protected void doPost(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarPost(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         req.setCharacterEncoding("UTF-8");
         Usuario usuario=autenticacion.autenticar(req.getParameter("username"),req.getParameter("password")).orElse(null);
         if(usuario==null) {

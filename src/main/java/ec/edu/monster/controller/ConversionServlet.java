@@ -7,16 +7,16 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.util.List;
 @WebServlet("/conversion")
-public class ConversionServlet extends HttpServlet {
+public class ConversionServlet extends ServletBase {
     private static final List<String> MONEDAS=List.of("USD","EUR","GBP","CAD","JPY","CHF","AUD");
     private final CuentaService cuentas=new CuentaService();
     private final ConversionService conversion=new ConversionService();
-    @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         req.setAttribute("cuentas",cuentas.listarPorCliente(clienteId(req)));
         req.setAttribute("monedas",MONEDAS);
         req.getRequestDispatcher("/WEB-INF/views/conversion.jsp").forward(req,res);
     }
-    @Override protected void doPost(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarPost(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         req.setCharacterEncoding("UTF-8"); req.setAttribute("monedas",MONEDAS);
         try {
             Long id=Long.valueOf(req.getParameter("cuentaId"));

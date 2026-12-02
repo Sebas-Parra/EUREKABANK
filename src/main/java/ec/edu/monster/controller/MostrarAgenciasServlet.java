@@ -2,17 +2,16 @@ package ec.edu.monster.controller;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /** Pantalla del mapa de agencias (enlace "Agencias" del menú). */
 @WebServlet("/agencias")
-public class MostrarAgenciasServlet extends HttpServlet {
+public class MostrarAgenciasServlet extends ServletBase {
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
 
         if (SesionUtil.clienteAutenticado(request) == null) {

@@ -4,7 +4,6 @@ import ec.edu.monster.model.Pago;
 import ec.edu.monster.repository.PagoRepository;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -13,12 +12,12 @@ import java.util.List;
 
 /** Todos los pagos QR recibidos por los comercios: quién pagó, cuánto y cuándo (solo ADMIN). */
 @WebServlet("/admin/pagos")
-public class PagosRecibidosServlet extends HttpServlet {
+public class PagosRecibidosServlet extends ServletBase {
 
     private final PagoRepository repositorio = new PagoRepository();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
 
         if (SesionUtil.clienteAutenticado(request) == null) {

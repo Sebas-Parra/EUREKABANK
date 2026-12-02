@@ -88,7 +88,7 @@ class CuentaServiceTest {
             return buscarPorIdDeCliente(em, cuentaId, clienteId);
         }
         @Override public List<Cuenta> listarPorCliente(EntityManager em, Long clienteId) { return List.of(cuenta); }
-        @Override public void guardar(EntityManager em, Cuenta cuenta) { }
+        @Override public Cuenta guardar(EntityManager em, Cuenta cuenta) { return cuenta; }
     }
     private static class FakeMovimientoRepository extends MovimientoRepository {
         private final java.util.ArrayList<Movimiento> guardados = new java.util.ArrayList<>();

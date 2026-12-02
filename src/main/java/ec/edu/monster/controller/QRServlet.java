@@ -2,7 +2,6 @@ package ec.edu.monster.controller;
 
 import ec.edu.monster.service.QRService;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -13,12 +12,12 @@ import java.util.Optional;
  * Ej.: /qr/imagen?id=1
  */
 @WebServlet("/qr/imagen")
-public class QRServlet extends HttpServlet {
+public class QRServlet extends ServletBase {
 
     private final QRService qrService = new QRService();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
 
         if (!SesionUtil.esAdmin(request)) {

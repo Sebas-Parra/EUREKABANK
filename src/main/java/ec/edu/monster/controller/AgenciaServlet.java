@@ -4,7 +4,6 @@ import ec.edu.monster.service.AgenciaDTO;
 import ec.edu.monster.service.AgenciaService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -15,14 +14,14 @@ import java.util.List;
  * GET /api/agencias  (información pública: no requiere sesión)
  */
 @WebServlet("/api/agencias")
-public class AgenciaServlet extends HttpServlet {
+public class AgenciaServlet extends ServletBase {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final AgenciaService agenciaService = new AgenciaService();
 
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    protected void procesarGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.setHeader("Cache-Control", "no-cache");

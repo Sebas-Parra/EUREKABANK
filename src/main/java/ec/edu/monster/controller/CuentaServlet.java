@@ -5,9 +5,9 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 @WebServlet("/cuentas")
-public class CuentaServlet extends HttpServlet {
+public class CuentaServlet extends ServletBase {
     private final CuentaService service=new CuentaService();
-    @Override protected void doGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
+    @Override protected void procesarGet(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException {
         Long clienteId=(Long)req.getSession(false).getAttribute("clienteId");
         try {
             req.setAttribute("cuentas",service.listarPorCliente(clienteId));
