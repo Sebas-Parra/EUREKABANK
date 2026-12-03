@@ -107,6 +107,19 @@
 
     <build>
         <finalName>EurekaBankMashup</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- El .env de la raíz (si existe) se copia dentro de la app para que Payara lo lea.
+                 Está en .gitignore: el WAR que generes en tu PC lleva tus credenciales, no lo compartas. -->
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>.env</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

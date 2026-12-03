@@ -52,8 +52,15 @@ Usuarios de prueba (contraseñas con hash BCrypt real):
 
 ## 2. Credenciales (no se suben a Git)
 
-`persistence.xml` solo tiene placeholders. `JpaUtil` los reemplaza con estas variables
-(variable de entorno o propiedad `-D` de la JVM):
+`persistence.xml` solo tiene placeholders. `JpaUtil` los reemplaza con estas variables.
+
+**Opción recomendada: archivo `.env`.** Copia `.env.example` como `.env` en la raíz del proyecto y pon
+los datos reales. Luego **Clean and Build** y **Run**. Maven lo copia dentro de la app, así que Payara también
+lo lee. El `.env` está en `.gitignore`: nunca se sube. El WAR que generes en tu PC lleva tus credenciales:
+no lo compartas.
+
+También se pueden definir como variable de entorno (`setx`) o propiedad `-D` de la JVM; si existen,
+tienen prioridad sobre el `.env` (orden: `-D` → variable de entorno → `.env`).
 
 | Variable | Ejemplo |
 |---|---|
