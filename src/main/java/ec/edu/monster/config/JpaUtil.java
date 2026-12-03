@@ -9,8 +9,8 @@ import org.hibernate.jpa.HibernatePersistenceProvider;
 /**
  * Crea una sola EntityManagerFactory por aplicación.
  *
- * Las credenciales NO están en persistence.xml: se leen de propiedades de la JVM
- * (-DEUREKA_DB_URL=...) o de variables de entorno con el mismo nombre.
+ * Las credenciales NO están en persistence.xml: se leen con Configuracion
+ * (propiedad -D, variable de entorno o archivo .env, en ese orden).
  *
  * Se usa HibernatePersistenceProvider directamente en lugar de
  * Persistence.createEntityManagerFactory(): en Payara 7 este último consulta primero
@@ -44,8 +44,8 @@ public class JpaUtil {
     }
 
     private static void agregar(Map<String, String> props, String propiedadJpa, String variable) {
-        String valor = System.getProperty(variable, System.getenv(variable));
-        if (valor != null && !valor.isBlank()) {
+        String valor = Configuracion.valor(variable);
+        if (valor != null) {
             props.put(propiedadJpa, valor);
         }
     }
