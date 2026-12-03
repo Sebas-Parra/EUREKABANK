@@ -50,6 +50,8 @@ Usuarios de prueba (contraseñas con hash BCrypt real):
 | mlopez | `Eureka123*` | CLIENTE |
 | admin  | `Admin123*`  | ADMIN |
 
+El conjunto de datos inicial incluye una cuenta de demostración para `admin`. Si la base ya estaba creada antes de agregarla, ejecuta una vez `database/07_cuenta_admin.sql` en `eurekabank_db` para crearla sin duplicados.
+
 ## 2. Credenciales (no se suben a Git)
 
 `persistence.xml` solo tiene placeholders. `JpaUtil` los reemplaza con estas variables.

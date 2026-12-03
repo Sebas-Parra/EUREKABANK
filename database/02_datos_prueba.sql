@@ -30,7 +30,8 @@ INSERT INTO cuentas
 VALUES
 (1, '22000012345', 'AHORROS',   2500.00, 'USD'),
 (1, '22000012346', 'CORRIENTE', 1200.00, 'USD'),
-(2, '22000067890', 'AHORROS',    800.00, 'USD');
+(2, '22000067890', 'AHORROS',    800.00, 'USD'),
+(3, '22000099999', 'AHORROS',   2500.00, 'USD');
 
 -- El saldo_resultante de cada movimiento cuadra con el saldo actual de la cuenta.
 INSERT INTO movimientos
@@ -39,4 +40,5 @@ VALUES
 (1, 'DEPOSITO', 2500.00, 'Depósito inicial de prueba', 2500.00),
 (2, 'DEPOSITO', 1500.00, 'Depósito inicial de prueba', 1500.00),
 (2, 'RETIRO',    300.00, 'Retiro en cajero',           1200.00),
-(3, 'DEPOSITO',  800.00, 'Depósito inicial de prueba',  800.00);
+(3, 'DEPOSITO',  800.00, 'Depósito inicial de prueba',  800.00),
+(4, 'DEPOSITO', 2500.00, 'Depósito inicial de prueba', 2500.00);
